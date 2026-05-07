@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Statistiques par Mois";
+    var sources = new[] { "Argel", "Argel_2", "Argel_3","Argel_P" };
+    var selectedDate = ViewBag.SelectedDate as string;
+    var selectedSource = ViewBag.SelectedSource as string;
+    var selectedOption = ViewBag.SelectedOption as string;
+}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="mb-4 text-center fw-bold">📈 Statistiques par Mois</h2>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger text-center">@ViewBag.Error</div>
+                    }
+
+                    <form method="post" class="row g-4">
+
+                        <!-- Choix du type de date -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Filtrer par :</label>
+                            <div class="btn-group d-flex" role="group">
+                                <input type="radio" class="btn-check" name="selectedOption" id="moisButoir" value="Butoir" checked="@(selectedOption == "Butoir")" required>
+                                <label class="btn btn-outline-secondary flex-fill" for="moisButoir">Date Butoir</label>
+
+                                <input type="radio" class="btn-check" name="selectedOption" id="moisContact" value="Contact" checked="@(selectedOption == "Contact")">
+                                <label class="btn btn-outline-secondary flex-fill" for="moisContact">Date Contact</label>
+
+                                <input type="radio" class="btn-check" name="selectedOption" id="moisLivraison" value="Livraison" checked="@(selectedOption == "Livraison")">
+                                <label class="btn btn-outline-secondary flex-fill" for="moisLivraison">Date Livraison</label>
+                            </div>
+                        </div>
+
+                        <!-- Sélecteur de mois -->
+                        <div class="col-md-6">
+                            <label for="selectedMonth" class="form-label fw-semibold">Mois :</label>
+                            <input type="month" name="selectedMonth" id="selectedMonth" class="form-control shadow-sm" value="@selectedDate" required />
+                        </div>
+
+                        <!-- Source -->
+                        <div class="col-md-6">
+                            <label for="selectedSource" class="form-label fw-semibold">Source :</label>
+                            <select name="selectedSource" id="selectedSource" class="form-select shadow-sm" required>
+                                <option value="">-- Sélectionner --</option>
+                                @foreach (var source in sources)
+                                {
+@*                                     <option value="@source">@source</option>
+ *@                                    <option value="@source" selected="@(source == selectedSource)">@source</option>
+
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Bouton -->
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
+                                🔍 Afficher
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (ViewBag.sum != null && ViewBag.refus != null && ViewBag.pourcentage != null)
+{
+    <pre> Le nombre total de Commandes est: @Html.Raw(Json.Serialize(ViewBag.parMoisTotalCommande))</pre>
+}
+
+@if (ViewBag.ParMois != null)
+{
+    <div class="d-flex justify-content-center align-items-center flex-column">
+        <h4 class="mt-4 text-primary"> Stats par Mois :</h4>
+        <table class="table table-bordered w-auto">
+            <thead class="table-light">
+                <tr>
+                    <th>Date d'appel</th>
+                    <th>etat</th>
+                    <th>Nombre</th>
+                    <th>CA</th>
+                    <th>PM</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in (List<Dictionary<string, object>>)ViewBag.ParMois)
+                {
+                    <tr>
+                        <td>@row["date_appel"]</td>
+                        <td>@row["etat"]</td>
+                        <td>@row["Nombre"]</td>
+                        <td>@row["CA"]</td>
+                        <td>@Math.Round(Convert.ToDecimal(row["CA"]) / Convert.ToDecimal(row["Nombre"]),3)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <h5>
+            Le nombre total est :  @(((List<Dictionary<string, object>>)ViewBag.ParMois)
+        .Sum(r => Convert.ToInt32(r["Nombre"])))
+        </h5>
+    </div>
+}

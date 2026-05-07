@@ -1,0 +1,181 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+    var commandesParMois = ViewData["commandesParMois"];
+    var commandesParJours = ViewData["commandesParJours"];
+    var horsContraintesJours = ViewData["horsContraintesJours"];
+    var pannierMoyenne = ViewData["pannierMoyenne"];
+    var Extraction = TempData["Extraction"] as string;
+    var cp = ViewBag.Cp as string;
+    var etat = ViewBag.Etat as string;
+
+}
+
+<div class="text-center mt-0 pt-0">
+    <img src="~/images/argel.png" alt="Argel"/>    
+    <h2 class="mt-3">Bienvenue sur WebArgel</h2>
+    <p class="text-muted">Veuillez utiliser le menu pour naviguer !</p>
+
+    <hr class="my-4" />
+
+    <div class="row row-cols-1 row-cols-md-4 g-4 justify-content-center">
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-month fs-1 text-primary"></i>
+                    <h5 class="card-title mt-2">Total Commandes Par Mois</h5>
+                    <p class="fs-4 fw-bold text-dark">@commandesParMois</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi- fs-1 text-primary me-2"></i>
+                    <i class="bi bi-truck fs-1 text-success"></i>
+                    <h5 class="card-title mt-2">Total Commandes Par Jours</h5>
+                    <p class="fs-4 fw-bold text-dark">@commandesParJours</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
+                    <h5 class="card-title mt-2">Hors Contraintes Par Jours</h5>
+                    <p class="fs-4 fw-bold text-dark">@horsContraintesJours</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-cart-check fs-1 text-danger"></i>
+                    <h5 class="card-title mt-2">Pannier Moyen</h5>
+                    <p class="fs-4 fw-bold text-dark">@pannierMoyenne €</p>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    @* pannier moyen par jours et par activité*@
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100"
+             style="cursor:pointer;"
+             onclick="document.getElementById('modalContainer').style.display='flex'">
+
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up-arrow fs-2 text-primary"></i>
+                <h6 class="fw-bold text-muted mb-1">Analyse Pannier Moyen par jours </h6>
+                
+            </div>
+        </div>
+    </div>
+    @* Modal pour calculer le pannier moyen*@
+    <div id="modalContainer"
+         style="display:@(ViewBag.ShowModal == true ? "flex" : "none");
+            position:fixed; top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(0,0,0,0.5);
+            align-items:center; justify-content:center;
+            z-index:1050;">
+
+        <div class="card border-0 shadow rounded-4" style="width:380px;">
+
+            <!-- HEADER -->
+            <div class="card-header d-flex justify-content-between align-items-center bg-white border-0">
+                <h6 class="fw-bold mb-0">Panier moyen</h6>
+                <button type="button" class="btn-close"
+                        onclick="document.getElementById('modalContainer').style.display='none'">
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body">
+
+                <form method="post" asp-action="GetPanier">
+
+                    <div class="mb-2">
+                        <label class="small text-muted">Date</label>
+                        <input type="date" name="date"
+                               value="@ViewBag.Date"
+                               class="form-control form-control-sm" />
+                    </div>
+
+                    @{
+                        var cp = ViewBag.Cp as string;
+                    }
+
+                    <div class="mb-3">
+                        <label class="small text-muted">Activité</label>
+                        <select name="cp" class="form-select form-select-sm">
+                            <option value="">Choisir</option>
+                            <option value="Argel_P" selected="@(cp=="Argel_P")">Argel_P</option>
+                            <option value="Argel_T" selected="@(cp=="Argel_T")">Argel_T</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" name="etat" value="commande" />
+
+                    <button type="submit" class="btn btn-dark w-100">
+                        Calculer
+                    </button>
+
+                </form>
+
+                @if (ViewBag.Panier != null)
+                {
+                    <div class="text-center mt-3">
+                        <div class="text-muted small">Panier moyen</div>
+                        <div class="fw-bold text-success" style="font-size:1.6rem;">
+                            @ViewBag.Panier.ToString("N2") €
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    </div>
+
+    <form method="post" asp-controller="ExtractClient" asp-action="Generate" class="text-center mt-4">
+        <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm">
+            <i class="bi bi-gear"></i> Generate Extraction
+        </button>
+    </form>
+
+    @if (Extraction == "true")
+    {
+        <div class="card mt-4 shadow-sm border-0">
+            <div class="card-body text-center">
+
+                <h6 class="mb-3 text-muted">
+                    Extraction du jour — CLI-DET
+                </h6>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+
+                    <button class="btn btn-outline-primary px-4"
+                            onclick="window.location.href='@Url.Action("ExportCLIFile", "ExtractClient")'">
+                        <i class="bi bi-file-earmark-text"></i> Extract CLI
+                    </button>
+
+                    <button class="btn btn-outline-secondary px-4"
+                            onclick="window.location.href='@Url.Action("ExportDETFile", "ExtractClient")'">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Extract DET
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    }
+</div>
+@if (TempData["SuccessFileSave"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessFileSave"]
+    </div>
+}

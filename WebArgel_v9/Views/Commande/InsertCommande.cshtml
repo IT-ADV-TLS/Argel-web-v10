@@ -1,0 +1,67 @@
+﻿@model WebArgel_v9.ViewModels.CommandeCreateVm
+@{
+    ViewData["Title"] = "Nouvelle Commande";
+}
+<h4 >Nouvelle Commande</h4>
+    <form asp-controller="Commande" asp-action="InsertCommande" method="post" class="mt-3">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Commande.Easycode" class="form-label"></label>
+                    <input asp-for="Commande.Easycode" class="form-control" />
+                    <span asp-validation-for="Commande.Easycode" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Commande.Ref" class="form-label"></label>
+                    <input asp-for="Commande.Ref" class="form-control" />
+                    <span asp-validation-for="Commande.Ref" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Argel.code_cliargel" class="form-label">Code client ARGEL</label>
+                    <input asp-for="Argel.code_cliargel" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Argel.Fichier" class="form-label">Fichier</label>
+                    <select asp-for="Argel.Fichier" asp-items="ViewBag.Fichiers" class="form-control"></select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Commande.Liveur" class="form-label">Livreur</label>
+                    <input asp-for="Commande.Liveur" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Commande.Secteur" class="form-label">Secteur</label>
+                    <input asp-for="Commande.Secteur" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Commande.Tournee" class="form-label">Tournée</label>
+                    <input asp-for="Commande.Tournee" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Argel.Date_appel" class="form-label">Date Butoir</label>
+                    <input asp-for="Argel.Date_appel" type="date" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Commande.DateLivraison" class="form-label">Date Livraison</label>
+                    <input asp-for="Commande.DateLivraison" type="date" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <input asp-for="Commande.DateCde" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" hidden />
+                </div>
+            </div>
+
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            let ok = '@TempData["Success"]' === 'True';
+            toastr[ok ? 'success' : 'error'](
+                ok ? 'Commande insérée avec succès' : 'Erreur lors de l’insertion'
+            );
+        </script>
+    }

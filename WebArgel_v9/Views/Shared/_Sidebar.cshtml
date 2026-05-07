@@ -1,0 +1,58 @@
+﻿<ul class="navbar-nav">
+    <!-- Recherche -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="rechercheMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Recherche
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="rechercheMenu">
+            <li><a class="dropdown-item" asp-controller="Recherche" asp-action="ParDateButoir">Par date butoir</a></li>
+            <li><a class="dropdown-item" asp-controller="Recherche" asp-action="ParEasyCode">Par EasyCode</a></li>
+            <li><a class="dropdown-item" asp-controller="Recherche" asp-action="ParTelephone">Par Téléphone</a></li>
+            <li><a class="dropdown-item" asp-controller="Recherche" asp-action="ParDateLivraison">Date de Livraison</a></li>
+            <li><a class="dropdown-item" asp-controller="Recherche" asp-action="ParDateProduction">Par Date Production</a></li>
+        </ul>
+    </li>
+
+    <!-- Hors Contraintes -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="horsContraintesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Hors Contraintes
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="horsContraintesMenu">
+            <li><a class="dropdown-item" asp-controller="HorsContraintes" asp-action="HorsContraintes">Liste Hors-Contraintes</a></li>
+            <li><a class="dropdown-item" asp-controller="HorsContraintes" asp-action="HorsContraintesDate">Par Date</a></li>
+        </ul>
+    </li>
+
+    <!-- Produits -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="productMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Produits
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="productMenu">
+            <li><a class="dropdown-item" asp-controller="Product" asp-action="AddProduct">Ajouter un produit</a></li>
+            @* <li><a class="dropdown-item" asp-controller="Product" asp-action="AllProducts">Modifier des produits</a></li> *@
+        </ul>
+    </li>
+
+    <!-- Actions Commande -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="commandeMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Actions Commande
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="commandeMenu">
+            <li><a class="dropdown-item" asp-controller="Commande" asp-action="InsertCommande">Insertion commande</a></li>
+        </ul>
+    </li>
+
+    <!-- Statistiques -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="statsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Statistiques
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="statsMenu">
+            <li><a class="dropdown-item" asp-controller="Statistics" asp-action="ParDate">Par Date</a></li>
+            <li><a class="dropdown-item" asp-controller="Statistics" asp-action="ParMois">Par Mois</a></li>
+        </ul>
+    </li>
+</ul>

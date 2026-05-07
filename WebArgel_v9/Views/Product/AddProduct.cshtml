@@ -1,0 +1,41 @@
+﻿@model Argel_Produit
+
+
+<h2>Ajouter un produit</h2>
+
+<form asp-controller="Product" asp-action="AddProduct" method="post">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <input type="text" asp-for="Ref" class="form-control" placeholder="Ref" maxlength="5" pattern="^[0-9]+" title="Veuillez entrer uniquement des chiffres (0 à 9)" required />
+            </div>
+            <div class="mb-3">
+                <input type="text" asp-for="Libelle" class="form-control" placeholder="Libelle" />
+            </div>
+            <div class="mb-3">
+                <input type="text" asp-for="Prix" class="form-control" placeholder="Prix" />
+            </div>
+            <div class="mb-3">
+                <input type="text" hidden asp-for="categorie" class="form-control" placeholder="Catégorie" />
+            </div>
+            <div class="mb-3">
+                <input type="text" asp-for="Annee" class="form-control" placeholder="Annee" pattern="^[0-9]+$" title="Veuillez entrer uniquement des chiffres (0 à 9)" required />
+            </div>  
+            <div class="mb-3">
+                <input type="text" asp-for="Code_Periode" class="form-control" placeholder="Code Periode" maxlength="5" pattern="^[0-9]+$" title="Veuillez entrer uniquement des chiffres (0 à 9)" required />
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </div>
+        </div>
+</form>
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success">@ViewBag.Success</div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}

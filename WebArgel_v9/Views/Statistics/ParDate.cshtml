@@ -1,0 +1,204 @@
+﻿@{
+    ViewData["Title"] = "Statistiques par Date";
+    var sources = new[] { "Argel", "Argel_2", "Argel_3", "Argel_P" };
+    var selectedDate = ViewBag.SelectedDate as string;
+    var selectedSource = ViewBag.SelectedSource as string;
+    var selectedOption = ViewBag.SelectedOption as string;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="mb-4 text-center fw-bold">📊 Statistiques par Date</h2>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger text-center">@ViewBag.Error</div>
+                    }
+
+                    <form method="post" class="row g-4">
+                        <!-- Radio buttons -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Filtrer par :</label>
+                            <div class="btn-group d-flex" role="group">
+                                <input type="radio" class="btn-check" name="selectedOption" id="dateButoir" value="Butoir" checked="@(selectedOption == "Butoir")" required />
+                                <label class="btn btn-outline-secondary flex-fill" for="dateButoir">Date Butoir</label>
+
+                                <input type="radio" class="btn-check" name="selectedOption" id="dateContact" value="Contact" checked="@(selectedOption == "Contact")" />
+                                <label class="btn btn-outline-secondary flex-fill" for="dateContact">Date Contact</label>
+
+                                <input type="radio" class="btn-check" name="selectedOption" id="dateLivraison" value="Livraison" checked="@(selectedOption == "Livraison")" />
+                                <label class="btn btn-outline-secondary flex-fill" for="dateLivraison">Date Livraison</label>
+                            </div>
+                        </div>
+
+                        <!-- Date picker -->
+                        <div class="col-md-6">
+                            <label for="selectedDate" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="selectedDate" value="@selectedDate" name="selectedDate" required />
+                        </div>
+
+                        <!-- Source select -->
+                        <div class="col-md-6">
+                            <label for="selectedSource" class="form-label">Source</label>
+                            <select class="form-select" id="selectedSource" name="selectedSource" required>
+                                <option value="">-- Sélectionner --</option>
+                                @foreach (var source in sources)
+                                {
+@*                                     <option value="@source">@source</option>
+ *@                                <option value="@source" selected="@(source == selectedSource)">@source</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                Afficher les résultats
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    var globalEtat = ViewBag.GlobalEtat as List<Dictionary<string, object>>;
+
+    double nbCommande = 0;
+    double nbHorsContraintes = 0;
+    ViewBag.nbCommande = nbCommande ;
+    ViewBag.nbHorsContraintes = nbHorsContraintes;
+
+    if (globalEtat != null)
+    {
+        var cmd = globalEtat.FirstOrDefault(r => r["etat"].ToString() == "Commande");
+        if (cmd != null) ViewBag.nbCommande = nbCommande = Convert.ToDouble(cmd["Nombre"]);
+
+        var hors = globalEtat.FirstOrDefault(r => r["etat"].ToString() == "Hors_Contraintes");
+        if (hors != null) ViewBag.nbHorsContraintes = nbHorsContraintes = Convert.ToDouble(hors["Nombre"]);
+    }
+}
+@if (ViewBag.sum != null && ViewBag.refus != null && ViewBag.pourcentage != null)
+{
+    
+    <div class="container mt-4">
+        @{
+            double maxValue = Math.Max((double)ViewBag.sum, Math.Max((double)ViewBag.nbCommande, (double)ViewBag.nbHorsContraintes));
+            int chartHeight = 240;
+            double scaleFactor = chartHeight / maxValue;
+        }
+        <h5 class="text-center fw-bold mb-4">📊 Statistiques </h5>
+
+        <div class="border rounded shadow-sm p-4 bg-white" style="max-width: 100%;">
+
+
+            <div class="d-flex" style="height:@(chartHeight + 40)px;">
+                <!-- Y-axis -->
+                <div class="d-flex flex-column-reverse justify-content-between text-end pe-2 me-3" style="width: 50px; font-size: 1rem; color: #333; font-weight: 600;">
+                    <div>0</div>
+                    <div>@(Math.Round(maxValue * 0.25))</div>
+                    <div>@(Math.Round(maxValue * 0.5))</div>
+                    <div>@(Math.Round(maxValue * 0.75))</div>
+                    <div>@(Math.Round(maxValue))</div>
+                </div>
+
+                <!-- Bars -->
+                <div class="d-flex align-items-end justify-content-around flex-grow-1 gap-4">
+                    <!-- Somme -->
+                    <div class="text-center">
+                        <div class="fw-bold" style="color: #21A7CC;">Somme @ViewBag.sum</div>
+                        @if (double.IsInfinity(scaleFactor))
+                        {
+                            <div style="width: 40px; height:5px; background-color: #21A7CC; border-radius: 6px;"></div>
+
+                        }
+                        else
+                        {
+                            <div style="width: 40px; height:@(chartHeight + 40)px; background-color: #21A7CC; border-radius: 6px;"></div>
+                        }
+                    </div>
+
+                    <!-- Refus -->
+                    <div class="text-center">
+                        <div class="fw-bold" style="color: #CC1448;"> nbrCommande @ViewBag.nbCommande</div>
+                        @if (double.IsInfinity(scaleFactor))
+                        {
+                            <div style="width: 40px; height:5px; background-color: #CC1448; border-radius: 6px;"></div>
+                        }
+                        else
+                        {
+                            <div style="width: 40px; height:@(chartHeight + 40)px; background-color: #CC1448; border-radius: 6px;"></div>
+                        }
+                    </div>
+
+                     <!-- ViewBag.nbHorsContraintes -->
+                    <div class="text-center">
+                            <div class="fw-bold" style="color: #1cc88a;"> nbHorsContraintes @ViewBag.nbHorsContraintes</div>
+                        @if (double.IsInfinity(scaleFactor))
+                        {
+                            <div style="width: 40px; height:5px; background-color: #1cc88a; border-radius: 6px;"></div>                        }
+                        else
+                        {
+                            <div style="width: 40px; height@(chartHeight + 40)px; background-color: #1cc88a; border-radius: 6px;"></div>
+                        }
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="d-flex justify-content-center align-items-center flex-column">
+
+@if (ViewBag.GlobalEtat != null)
+{
+    <h4 class="mt-4 text-primary">Répartition des Commandes relatives à la période Sélectionnées :</h4><br />
+    <table class="table table-bordered w-auto">
+        <thead class="table-light">
+            <tr>
+                <th>etat</th>
+                <th>Nombre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in (List<Dictionary<string, object>>)ViewBag.GlobalEtat)
+            {
+                <tr>
+                    <td>@row["etat"]</td>
+                    <td>@row["Nombre"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (ViewBag.ParAgent != null)
+{
+    <h4 class="mt-4 text-primary">Répartition des Commandes par TA:</h4><br>
+    <table class="table table-bordered w-auto">
+        <thead class="table-light">
+            <tr>
+                <th>agent</th>
+                <th>etat</th>
+                <th>Nombre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in (List<Dictionary<string, object>>)ViewBag.ParAgent)
+            {
+                <tr>
+                    <td>@row["agent"]</td>
+                    <td>@row["etat"]</td>
+                    <td>@row["Nombre"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+</div>

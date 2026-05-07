@@ -1,0 +1,42 @@
+﻿@model Argel_Produit
+
+@{
+    ViewData["Title"] = "Modifier un produit";
+}
+
+<h2>Modifier un produit</h2>
+
+<form asp-controller="Product" asp-action="EditProduct" method="post">
+    <!-- Clés primaires -->
+    <input type="hidden" asp-for="@Model.Ref" />
+    <input type="hidden" asp-for="@Model.Code_Periode" />
+    <input type="hidden" asp-for="@Model.Annee" />
+
+    <!-- Tous les champs dynamiques du modèle -->
+    <div class="mb-3">
+        <label>Libellé</label>
+        <input asp-for="Libelle" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Catégorie</label>
+        <input asp-for="categorie" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Catalogue</label>
+        <input asp-for="catalogue" class="form-control" />
+    </div><div class="mb-3">
+        <label>Prix</label>
+        <input asp-for="Prix" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>Debut</label>
+        <input asp-for="Debut" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>Fin</label>
+        <input asp-for="Fin" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+</form>

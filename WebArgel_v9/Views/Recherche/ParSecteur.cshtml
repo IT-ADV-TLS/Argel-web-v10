@@ -1,0 +1,108 @@
+﻿@model WebArgel_v9.Helpers.PaginationResult<Dictionary<string, object>>
+
+@{
+    ViewData["Title"] = "Recherche par Secteur";
+    var currentPage = Model.CurrentPage;
+    var totalPages = Model.TotalPages;
+    var hasSearched = (bool)(ViewBag.HasSearched ?? false);
+    var secteur = ViewBag.Secteur as string;
+}
+
+<h2 class="mt-3">Recherche par Secteur</h2>
+
+<form asp-action="ParSecteur" method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label for="secteur" class="form-label">Secteur :</label>
+        <input type="text" name="secteur" class="form-control" value="@secteur" placeholder="Secteur" oninput="this.value=this.value.replace(/\D/g,'')" required />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </div>
+</form>
+<br />
+@if (hasSearched)
+{
+    <div class="container mb-4">
+        <div class="row justify-content-center">
+            <div class="col-auto">
+                <form method="get" asp-controller="Export" asp-action="ExportExcel" class="d-inline">
+                    <input type="hidden" name="format" value="excel" />
+                    <input type="hidden" name="reportType" value="ParSecteur" />
+                    <button type="submit" class="btn btn-success px-4">📊 Exporter Excel</button>
+                </form>
+
+                <form method="get" asp-controller="Export" asp-action="ExportPDF" class="d-inline ms-2">
+                    <input type="hidden" name="format" value="pdf" />
+                    <input type="hidden" name="reportType" value="ParSecteur" />
+                    <button type="submit" class="btn btn-danger px-4">🧾 Exporter PDF</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    if (Model.Items != null && Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        @foreach (var key in Model.Items.First().Keys)
+                        {
+                            <th>@key</th>
+                        }
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        <tr>
+                            @foreach (var value in row.Values)
+                            {
+                                <td>@value</td>
+                            }
+                            <td>
+                                <a asp-controller="EditParSecteur" asp-action="Edit" asp-route-id="@row["easycode"]" class="btn btn-sm btn-outline-primary me-1" title="Modifier">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <nav>
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="ParSecteur" asp-route-page="@(currentPage - 1)" asp-route-secteur="@secteur">Précédent</a>
+                </li>
+
+                @{
+                    int maxPagesToShow = 5;
+                    int startPage = Math.Max(1, currentPage - maxPagesToShow / 2);
+                    int endPage = Math.Min(totalPages, startPage + maxPagesToShow - 1);
+
+                    if ((endPage - startPage + 1) < maxPagesToShow)
+                    {
+                        startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+                    }
+                }
+
+                @for (int i = startPage; i <= endPage; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="ParSecteur" asp-route-page="@i" asp-route-secteur="@secteur">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="ParSecteur" asp-route-page="@(currentPage + 1)" asp-route-secteur="@secteur">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    }
+    else
+    {
+        <div class="alert alert-info">Aucun résultat à afficher.</div>
+    }
+}

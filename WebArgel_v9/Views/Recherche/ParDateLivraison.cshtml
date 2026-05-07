@@ -1,0 +1,162 @@
+﻿@model WebArgel_v9.Helpers.PaginationResult<Dictionary<string, object>>
+
+@{
+    var hasSearched = (bool)(ViewBag.HasSearched ?? false);
+    var selectedDate = ViewBag.SelectedDate as string;
+    int currentPage = Model.CurrentPage;
+    int totalPages = Model.TotalPages;
+    var selectedSource = ViewBag.SelectedSource as string;
+    var nbGlobalCommande = ViewBag.nbGlobalCommande as string;
+    string prevUrl = Context.Request.Headers["Referer"].ToString();
+    int pageSize = ViewBag.PageSize;
+}
+
+<div class="container mt-5">
+    <a href="@prevUrl" class="btn btn-outline-danger rounded-circle p-2">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="text-center mb-4">🔎 Recherche par date Livraison</h4>
+                    <form method="get" class="row g-3 justify-content-center">
+                        <div class="col-md-4">
+                            <input type="date" name="date" class="form-control" required value="@selectedDate" />
+                        </div>
+                        <!-- Source dropdown -->
+                        <div class="col-md-4">
+                            <select name="selectedSource" id="selectedSource" class="form-select" required>
+                                <option value="">-- Sélectionner Compagne --</option>
+                                <option value="Argel" selected="@(selectedSource == "Argel")">Argel</option>
+                                <option value="Argel_2" selected="@(selectedSource == "Argel_2")">Argel 2</option>
+                                <option value="Argel_3" selected="@(selectedSource == "Argel_3")">Argel 3</option>
+                                <option value="Argel_P" selected="@(selectedSource == "Argel_P")">Argel P</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-outline-primary px-4">Rechercher</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (nbGlobalCommande != null)
+    {
+        <div class="row justify-content-center mt-3">
+            <div class="col-auto">
+                <span class="fw-bold fs-5 text-primary">
+                    Le nombre de commandes à l'état commande est : @nbGlobalCommande
+                </span>
+            </div>
+        </div>
+    }
+</div>
+<br />
+@if (hasSearched)
+{
+    if (Model.Items != null && Model.Items.Any())
+    {
+        <div class="container mb-4">
+            <div class="row justify-content-center">
+                <div class="col-auto">
+                    <form method="get" asp-controller="Export" asp-action="ExportExcel" class="d-inline">
+                        <input type="hidden" name="format" value="excel" />
+                        <input type="hidden" name="reportType" value="ParDateLivraison" />
+                        <input type="hidden" name="param" value="@(selectedDate + "_" + selectedSource)" />
+                        <button type="submit" class="btn btn-success px-4">📊 Exporter Excel</button>
+                    </form>
+
+                    <form method="get" asp-controller="Export" asp-action="ExportPDF" class="d-inline ms-2">
+                        <input type="hidden" name="format" value="pdf" />
+                        <input type="hidden" name="reportType" value="ParDateLivraison" />
+                        <input type="hidden" name="param" value="@(selectedDate + "_" + selectedSource)" />
+                        <button type="submit" class="btn btn-danger px-4">🧾 Exporter PDF</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-light">
+                    <tr>
+                        @foreach (var key in Model.Items.First().Keys)
+                        {
+                            <th>@key</th>
+                        }
+                        <th>Edit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        <tr>
+                            @foreach (var value in row.Values)
+                            {
+                                <td>@value</td>
+                            }
+                            <td>
+                                <a asp-controller="EditParDateButoir" asp-action="Edit" asp-route-id="@row["easycode"]" class="btn btn-sm btn-outline-primary me-1" title="Modifier">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="mt-3">
+                    <ul class="justify-content">
+                        <form method="get" class="d-inline-block me-2">
+                            <input type="hidden" name="date" value="@selectedDate" />
+                            <input type="hidden" name="selectedSource" value="@selectedSource" />
+                            <input type="hidden" name="page" value="@currentPage" />
+                            <input type="hidden" id="isCustomPageSize" name="isCustomPageSize" value="false" />
+
+                            <select name="pageSize" class="form-select form-select-sm d-inline-block w-auto" asp-items="new SelectList(new[]{50,100,200,500})"
+                                    onchange="document.getElementById('isCustomPageSize').value = (this.value !== ''); this.form.submit()">
+                                 <option value=""> selectionner taille de page</option>
+                            </select>
+                        </form>
+                    </ul>
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="ParDateLivraison" asp-route-date="@selectedDate" asp-route-selectedSource="@selectedSource" asp-route-page="@(currentPage - 1)" asp-route-pageSize="@pageSize">Précédent</a>
+                </li>
+
+                @{
+                    int startPage = Math.Max(1, currentPage - 2);
+                    int endPage = Math.Min(totalPages, currentPage + 2);
+
+                    // Corriger pour avoir toujours 5 pages si possible
+                    if (endPage - startPage < 4)
+                    {
+                        if (startPage == 1)
+                            endPage = Math.Min(startPage + 4, totalPages);
+                        else if (endPage == totalPages)
+                            startPage = Math.Max(endPage - 4, 1);
+                    }
+                }
+
+                @for (int i = startPage; i <= endPage; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="ParDateLivraison" asp-route-date="@selectedDate" asp-route-selectedSource="@selectedSource" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="ParDateLivraison" asp-route-date="@selectedDate" asp-route-selectedSource="@selectedSource" asp-route-page="@(currentPage + 1)" asp-route-pageSize="@pageSize">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+
+    }
+    else
+    {
+        <div class="alert alert-warning">Aucun résultat pour cette date.</div>
+    }
+}

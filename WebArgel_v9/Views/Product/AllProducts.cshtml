@@ -1,0 +1,134 @@
+﻿@model WebArgel_v9.Helpers.PaginationResult<WebArgel_v9.Models.Argel_Produit>
+
+@{
+    var refId = ViewBag.RefId as string ?? "";
+    var cdp = ViewBag.Cdp as string ?? "";
+}
+
+<div class="">
+    <div class="d-flex gap-2 mb-3">
+        <input type="text" id="filterRef" placeholder="Filtrer par Réf" class="form-control" value="@refId" />
+        <input type="text" id="filterCodePeriode" placeholder="Filtrer par Code Période" class="form-control" value="@cdp" />
+        <button id="btnFilter" class="btn btn-primary">Filtrer</button>
+    </div>
+</div>
+
+@if (Model.Items != null && Model.Items.Any())
+{
+    <table id="productsTable" class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                @foreach (var prop in typeof(WebArgel_v9.Models.ArgelProduit).GetProperties())
+                {
+                    <th>@prop.Name</th>
+                }
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    @foreach (var prop in typeof(WebArgel_v9.Models.ArgelProduit).GetProperties())
+                    {
+                        var value = prop.GetValue(item);
+                        <td>@(value ?? "-")</td>
+                    }
+                    <td>
+                        <a asp-controller="Product" asp-action="EditProduct"
+                           asp-route-refId="@item.Ref"
+                           asp-route-cdp="@item.Code_Periode"
+                           asp-route-annee="@item.Annee"
+                           class="btn btn-sm btn-outline-primary me-1" title="Modifier">
+                            <i class="bi bi-pencil-square text-primary"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination">
+
+            @* Première page *@
+            @if (Model.CurrentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="FilterTableProduct"
+                       asp-route-refId="@refId"
+                       asp-route-cdp="@cdp"
+                       asp-route-page="1">«</a>
+                </li>
+            }
+
+            @* Précédent *@
+            @if (Model.CurrentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="FilterTableProduct"
+                       asp-route-refId="@refId"
+                       asp-route-cdp="@cdp"
+                       asp-route-page="@(Model.CurrentPage - 1)">‹</a>
+                </li>
+            }
+
+            @{
+                int start = Math.Max(1, Model.CurrentPage - 2);
+                int end = Math.Min(Model.TotalPages, start + 4);
+                if (end - start < 4)
+                    start = Math.Max(1, end - 4);
+            }
+
+            @for (int i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="FilterTableProduct"
+                       asp-route-refId="@refId"
+                       asp-route-cdp="@cdp"
+                       asp-route-page="@i">@i</a>
+                </li>
+            }
+
+            @* Suivant *@
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="FilterTableProduct"
+                       asp-route-refId="@refId"
+                       asp-route-cdp="@cdp"
+                       asp-route-page="@(Model.CurrentPage + 1)">›</a>
+                </li>
+            }
+
+            @* Dernière page *@
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="FilterTableProduct"
+                       asp-route-refId="@refId"
+                       asp-route-cdp="@cdp"
+                       asp-route-page="@Model.TotalPages">»</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+else
+{
+    <p>Aucun produit trouvé.</p>
+}
+
+<script>
+    document.getElementById("btnFilter").addEventListener("click", function () {
+        const ref = document.getElementById("filterRef").value;
+        const cdp = document.getElementById("filterCodePeriode").value;
+        const params = new URLSearchParams({ refId: ref, cdp: cdp });
+        window.location.href = `/Product/FilterTableProduct?${params}`;
+    });
+</script>

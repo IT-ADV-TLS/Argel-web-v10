@@ -1,0 +1,163 @@
+﻿@model Argel_Commande
+
+@{
+    var data = ViewBag.Data as List<Dictionary<string, object>>;
+    var comboData = ViewBag.ComboData as List<Dictionary<string, object>>;
+    var byRefKey = ViewBag.ByRefKey as Argel_Commande;
+    var success = TempData["SuccessMessage"] as string;
+}
+@{
+    var easycode = TempData["easycodeBnc"];
+    var contactIDBnc = TempData["contactIDBnc"];
+    var dateLiv = TempData["dateLiv"] as DateTime?;
+    var secteur = TempData["secteur"];
+    var tournee = TempData["tournee"];
+    var livreur = data != null ? data[0]["livreur"] : string.Empty;
+    var datecde = TempData["datecde"] as DateTime?;
+    var PrixU = TempData["PrixU"];
+    var RefID = data != null ? data[0]["Ref"] : string.Empty;
+    var refVal = TempData["RefVal"];
+
+}
+<h2>Ajouter un produit bon de commande </h2>
+<form asp-controller="AddBnc" asp-action="searchProduit" method="get">
+    <input type="hidden" name="dateLivraison" value="@dateLiv?.ToString("yyyy-MM-dd")" />
+    <div class="mb-3">
+        <select id="categorie" name="categorie" class="form-control mt-2" required>
+            <option value="">Select an option</option>
+            @if (comboData != null && comboData.Any())
+            {
+                @foreach (var item in comboData)
+                {
+                    var value = item["Value"];
+                    var label = item["Categorie"];
+                    <option value="@value">@label</option>
+                }
+            }
+            
+        </select>
+    </div>
+    <div class="mb-3">
+        <select id="produit" class="form-control mt-2" required>
+            <option value="">-- Choisir Produit --</option>
+        </select>
+    </div>
+</form>
+
+<div class="input-group mb-3">
+        <input type="text" id="refKey" name="refKey" class="form-control" placeholder="Find By Ref" maxlength="5" pattern="^[0-9]+" title="Veuillez entrer uniquement des chiffres (0 à 9)" />
+        <button id="findByref" type="submit" class="btn btn-primary"> Find By Ref </button>
+</div>
+   
+
+<form asp-controller="AddBnc" asp-action="AddBncd" method="post">
+
+    <div class="mb-3">
+        <input type="hidden" asp-for="Easycode" value="@easycode" class="form-control" placeholder="Easycode" readonly />
+    </div>
+    <div class="mb-3">
+        <label> Libelle </label>
+        <input type="text" name="Libelle" readonly class="form-control" placeholder="Libelle" />
+    </div>
+    <div class="mb-3">
+        <label> Ref </label>
+        <input type="text" asp-for="Ref" class="form-control" placeholder="Ref" maxlength="5" pattern="^[0-9]+" title="Veuillez entrer uniquement des chiffres (0 à 9)" required readonly />
+    </div>
+    <div class="mb-3">
+        <label> Prix </label>
+        <input type="text" asp-for="PrixU" class="form-control" placeholder="Prix" />
+    </div>
+    <div class="mb-3">
+        <label> date Livraison </label>
+        <input type="date" asp-for="DateLivraison" id="dateLivraison" class="form-control" value="@dateLiv?.ToString("yyyy-MM-dd")" placeholder="DateLivraison" readonly />
+    </div>
+    <div class="mb-3">
+        <label> date commande </label>
+        <input type="date" asp-for="DateCde" class="form-control" value="@datecde?.ToString("yyyy-MM-dd")" placeholder="DateCommande" readonly />
+    </div>
+    <div class="mb-3">
+        <label> Secteur </label>
+        <input type="text" asp-for="Secteur" class="form-control" value="@secteur" placeholder="Secteur" pattern="^[0-9]+$" title="Veuillez entrer uniquement des chiffres (0 à 9)" required readonly />
+    </div>
+    <div class="mb-3">
+        <label> Tournee </label>
+        <input type="text" asp-for="Tournee" class="form-control" value="@tournee" placeholder="Tournee" readonly />
+    </div>
+    <div class="mb-3">
+        <label> Livreur </label>
+        <input type="text" asp-for="Liveur" class="form-control" value="@livreur?.ToString().Trim()" placeholder="Liveur" maxlength="5" pattern="^[0-9]+$" title="Veuillez entrer uniquement des chiffres (0 à 9)" required readonly />
+    </div>
+    <div class="mb-3">
+        <label> Quantité </label>
+        <input type="text" asp-for="Quantite" class="form-control" placeholder="Quantité" maxlength="5" pattern="^[0-9]+$" title="Veuillez entrer uniquement des chiffres (0 à 9)" required />
+    </div>
+    <div class="mb-3">
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </div>
+</form>
+<!-- Toast Bootstrap -->
+<div class="align-content-center">
+    <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                ✅ suppression effectuée avec succès !
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+<script>
+        var produitsData = [];
+        document.getElementById("categorie").addEventListener("change", function () {
+        const cat = this.value;
+        const date = document.getElementById("dateLivraison").value;
+
+        fetch(`/AddBnc/fillProductByCat?categorie=${cat}&dateLivraison=${date}`)
+            .then(res => res.json())
+            .then(data => {
+                produitsData = data;
+                const produitSelect = document.getElementById("produit");
+                produitSelect.innerHTML = '<option value="">-- Choisir Produit --</option>';
+
+                data.forEach(item => {
+                    produitSelect.innerHTML += `<option value="${item.Ref}">${item.Libelle}</option>`;
+                });
+            });
+    });
+
+    document.getElementById("produit").addEventListener("change", function () {
+        const selected = produitsData.find(p => p.Ref == this.value);
+        if (selected) {
+            document.querySelector('[name="Ref"]').value = selected.Ref;
+            document.querySelector('[name="PrixU"]').value = selected.Prix.toString().replace('.', ',');;
+            var price = selected.Prix;
+            if (price === null || price === ""){
+                price = 0;
+                document.querySelector('[name="PrixU"]').value = price;
+            }
+
+        }
+    });
+      document.getElementById('findByref').addEventListener('click', async () => {
+      const refKey = document.getElementById('refKey').value;
+      const date = document.getElementById("dateLivraison").value;
+      const response = await fetch(`/AddBnc/FilterByRef?refKey=${refKey}&dateLivraison=${date}`);
+      const data = await response.json();
+      document.querySelector('[name="Ref"]').value = data.ref;
+      document.querySelector('[name="Libelle"]').value = data.libelle;
+      document.querySelector('[name="PrixU"]').value = data.prix.toString().replace('.', ',');;
+     
+    });
+</script>
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        window.onload = function () {
+            var showToast = '@(!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))';
+            var toastEl = document.getElementById(showToast === 'True' ? 'successToast' : 'failedToast');
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        };
+
+    </script>
+}

@@ -1,0 +1,46 @@
+﻿@model WebArgel_v9.Helpers.PaginationResult<Argel>
+
+@if (Model != null && Model.Items.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                @foreach (var prop in typeof(Argel).GetProperties())
+                {
+                    <th>@prop.Name</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Items)
+            {
+                <tr>
+                    @foreach (var prop in typeof(Argel).GetProperties())
+                    {
+                        <td>@(prop.GetValue(row))</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pagination" class="mt-3">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("SearchByDate", new { date = ViewBag.SelectedDate, type = ViewBag.Type, page = i })">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+else
+{
+    <p>Aucune donnée trouvée pour cette date.</p>
+}

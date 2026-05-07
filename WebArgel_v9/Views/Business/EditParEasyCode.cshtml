@@ -1,0 +1,261 @@
+﻿@model Tuple<WebArgel_v9.Models.Argel, WebArgel_v9.Models.Argel_Commande>
+@{
+    var commandes = ViewData["Data"] as List<Argel_Commande>;
+    var easycodeBnc = TempData["easycodeBnc"] = Model.Item1.easycode;
+    var contactIDBnc = TempData["contactIDBnc"] = "0"; //Model.Item1.ContactId;
+    var secteur = TempData["secteur"] = Model.Item1.Secteur?.Trim();
+    var tournee = TempData["tournee"] = Model.Item1.Tournee?.Trim();
+    var datecde = TempData["datecde"] = Model.Item1.Date_Cde;
+    var dateLiv = TempData["dateLiv"] = Model.Item2.DateLivraison;
+    var dateLivraisonget = dateLiv as DateTime?;
+}
+@{
+    ViewData["Title"] = "Modifier Commande";
+}
+<div class="container mt-4">
+    <h2 class="mb-4">Modifier Commande Argel</h2>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Item1.easycode" />
+        <input type="hidden" asp-for="Item2.Easycode" />
+        <input type="hidden" asp-for="Item2.Ref" />
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="Item1.Nom" class="form-label">Nom</label>
+                <input asp-for="Item1.Nom" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Item1.Prenom" class="form-label">Prénom</label>
+                <input asp-for="Item1.Prenom" class="form-control" />
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Item1.code_cliargel" class="form-label">Code Client</label>
+            <input asp-for="Item1.code_cliargel" class="form-control"/>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Item1.Adresse" class="form-label">Adresse</label>
+            <textarea asp-for="Item1.Adresse" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Item1.Detail_Adr" class="form-label">Détail Adresse</label>
+            <textarea asp-for="Item1.Detail_Adr" class="form-control"></textarea>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label asp-for="Item1.PCode" class="form-label">Code Postal</label>
+                <input asp-for="Item1.PCode" class="form-control" />
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Item1.Ville" class="form-label">Ville</label>
+                <input asp-for="Item1.Ville" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Item1.Commentaire_BL" class="form-label">Commentaire_BL</label>
+            <textarea asp-for="Item1.Commentaire_BL" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Item1.Telephone" class="form-label">Téléphone</label>
+            <input asp-for="Item1.Telephone" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="@Model.Item1.Etat" class="form-label">État</label>
+            <select asp-for="@Model.Item1.Etat" class="form-select">
+                <option value="@Model.Item1.Etat">Commande</option>
+                <option value="@Model.Item1.Etat">Hors_Contraintes</option>
+                <option value="@Model.Item1.Etat">Hors_contraintes_NOK</option>
+                <option value="@Model.Item1.Etat">Annulé Qualité</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="@Model.Item1.CP" class="form-label">Activité</label>
+            <select asp-for="@Model.Item1.CP" class="form-select">
+                <option value="@Model.Item1.CP">ARGEL</option>
+                <option value="@Model.Item1.CP">ARGEL 2</option>
+                <option value="@Model.Item1.CP">ARGEL 3</option>
+                <option value="@Model.Item1.CP">ARGEL P </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Item1.contrainte_H" class="form-label">Contrainte Horaire</label>
+            <input asp-for="Item1.contrainte_H" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="@Model.Item1.Validation_H_Liv" class="form-label">Validation ARGE Horaire Livraison</label>
+            <select asp-for="@Model.Item1.Validation_H_Liv" class="form-select">
+                <option value="@Model.Item1.Validation_H_Liv">@Model.Item1.Validation_H_Liv</option>
+            </select>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="Item1.Date_appel" class="form-label">Date butoir</label>
+                <input asp-for="Item1.Date_appel" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Item1.Secteur" class="form-label">Secteur</label>
+                <input asp-for="Item1.Secteur" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Item1.Tournee" class="form-label">Tournée</label>
+                <input asp-for="Item1.Tournee" class="form-control" />
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="Item1.Debut_Liv" class="form-label">Début livraison</label>
+                <input asp-for="Item1.Debut_Liv" type="time" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Item1.Fin_Liv" class="form-label">Fin livraison</label>
+                <input asp-for="Item1.Fin_Liv" type="time" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Item1.Agent" class="form-label">Agent</label>
+            <input asp-for="Item1.Agent" class="form-control" />
+        </div>
+       
+        <div>
+            <label asp-for="Item1.Date_Cde" class="form-label">Date commande</label>
+            <input asp-for="Item1.Date_Cde" type="date" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Item2.Liveur" class="form-label">Livreur</label>
+            <input asp-for="Item2.Liveur" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Item2.DateLivraison" class="form-label">Date Livraison</label>
+            <input asp-for="Item2.DateLivraison" type="date" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a asp-controller="Recherche" asp-action="ParEasyCode" class="btn btn-secondary">Annuler</a>
+            </div>
+        </div>
+        <!-- #region All commandes -->
+        @if (commandes != null && commandes.Any())
+        {
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        @foreach (var prop in commandes.First().GetType().GetProperties())
+                        {
+                            <th>@prop.Name</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in commandes)
+                    {
+                        <tr>
+                            @foreach (var prop in item.GetType().GetProperties())
+                            {
+                                <td>@prop.GetValue(item)</td>
+                            }
+                            <td>
+                                @*  <form asp-controller="EditParDateButoir" asp-action="DeleteCommande" method="post" asp-route-easycode="@item.Easycode" asp-route-cmdRef="@item.Ref" onsubmit="return confirm('Are you sure you want to delete this item?');">
+
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form> TempData["commandeDeleted"]
+                                *@
+                                <button type="button" onclick="submitDelete('@item.Easycode', '@item.Ref')" class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="text-center fw-bold fs-5 text-success mt-3">
+                Total : @commandes.Sum(c => c.PrixU * c.Quantite)
+            </div>
+        }
+        else
+        {
+            <p>No data found.</p>
+        }
+        <!-- #endregion -->
+
+    </form>
+</div>
+<!-- Toast Bootstrap -->
+<div class="align-content-center">
+    <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                ✅ suppression effectuée avec succès !
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+    <div id="failedToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                ❌ Échec de la suppression. Veuillez réessayer !
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+<form asp-controller="AddBnc" asp-action="AddBncd" method="get">
+
+    <input type="hidden" name="easycode" value="@easycodeBnc" />
+    <input type="hidden" name="dateLivraison" value="@dateLivraisonget?.ToString("yyyy-MM-dd")" />
+    <div class="text-center mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Ajout au Bon de commande</button>
+    </div>
+</form>
+<script>
+    function submitDelete(easycode, CmdRef) {
+    if (confirm('Are you sure?')) {
+    fetch('/EditParEasyCode/DeleteCommande', {
+    method: 'POST',
+    headers: {
+    'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+    easycode: easycode,
+    cmdRef: CmdRef
+    })
+    })
+    .then(response => {
+    if (response.ok) {
+    // e.g. remove row from DOM
+    location.reload();
+    }
+
+    });
+
+    }
+    }
+</script>
+@if (TempData["commandeDeleted"] != null)
+{
+    <script>
+        window.onload = function () {
+            console.log("hiii");
+            var showToast = '@(!string.IsNullOrEmpty(TempData["commandeDeleted"] as string))';
+            if (showToast.toLocaleLowerCase() == "true") {
+                var toastEl = document.getElementById('successToast');
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }
+            else {
+                var toastEl = document.getElementById('failedToast');
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }
+        };
+    </script>
+}
