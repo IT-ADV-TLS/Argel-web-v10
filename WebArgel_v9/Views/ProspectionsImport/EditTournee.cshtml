@@ -1,0 +1,108 @@
+﻿@model Argel_Tournee
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-light text-black">
+            <h4 class="mb-0">Modifier Tournée</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+
+                <input asp-for="DateLivraison" type="hidden" />
+                <input asp-for="Secteur" type="hidden" />
+                <input asp-for="Tournee" type="hidden" />
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Date Butoir</label>
+                        <input asp-for="DateButoir"
+                               type="date"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Date Livraison</label>
+                        <input asp-for="DateLivraison"
+                               type="date"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Lib secteur</label>
+                        <input asp-for="Lib_secteur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Lib tournee</label>
+                        <input asp-for="Lib_tournee"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Lib Livreur</label>
+                        <input asp-for="Lib_Livreur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Centre</label>
+                        <input asp-for="Centre" class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Secteur</label>
+                        <input asp-for="Secteur" class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Livreur</label>
+                        <input asp-for="Livreur" class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Tournee</label>
+                        <input asp-for="Tournee" class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Lieu Livraison</label>
+                        <input asp-for="Lieu_Livraison"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Lieux Prospection</label>
+                        <input asp-for="LieuxProspection"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Contraintes</label>
+                        <textarea asp-for="Contraintes"
+                                  class="form-control" required></textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 text-end">
+
+                    <button type="submit"
+                            class="btn px-4" style="background:#DC143C;color:#fff;">
+                        Enregistrer
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

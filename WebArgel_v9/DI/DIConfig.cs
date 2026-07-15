@@ -23,6 +23,7 @@ namespace WebArgel_v9.DI
             services.AddScoped<IStatisticsService, StatisticsService>();
             services.AddScoped<IExportService, ExportService>();
             services.AddScoped<ICommandService, CommandService>();
+            services.AddScoped<IProspectionsImportService, ProspectionsImportService>();
             services.AddScoped<IExtractClientService, ExtractClientService>();
             services.AddScoped<DatabaseService>();
             services.AddControllersWithViews();

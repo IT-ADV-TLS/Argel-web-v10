@@ -558,7 +558,13 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<Argel_Tournee>(entity =>
         {
-            entity.HasNoKey();
+            entity.HasKey(e => new
+            {
+                e.DateLivraison,
+                e.Secteur,
+                e.Tournee,
+                e.DateButoir
+            });
 
             entity.HasIndex(e => new { e.DateLivraison, e.Secteur, e.Tournee, e.DateButoir }, "NonClusteredIndex-20210315-095903").IsUnique();
 

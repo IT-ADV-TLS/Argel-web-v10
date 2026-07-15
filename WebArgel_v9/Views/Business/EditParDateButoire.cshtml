@@ -17,6 +17,8 @@
     <h2 class="mb-4">Modifier Commande Argel</h2>
     <form asp-action="Edit" method="post">
         <input type="hidden" asp-for="Item1.easycode" />
+        <input type="hidden" asp-for="Item1.Civilite" />
+        <input type="hidden" asp-for="Item1.Fichier" />
         <input type="hidden" asp-for="Item2.Easycode" />
         <input type="hidden" asp-for="Item2.Ref" />
         <div class="row mb-3">
@@ -35,7 +37,7 @@
         </div>
         <div class="mb-3">
             <label asp-for="Item1.code_cliargel" class="form-label">Code Client</label>
-            <input asp-for="Item1.code_cliargel" class="form-control"/>
+            <input asp-for="Item1.code_cliargel" class="form-control" readonly/>
         </div>
         <div class="mb-3">
             <label asp-for="Item1.Adresse" class="form-label">Adresse</label>
@@ -173,6 +175,25 @@
                 <a asp-controller="Recherche" asp-action="ParDateButoir" class="btn btn-secondary">Annuler</a>
             </div>
         </div>
+        <!--Not available-->
+        @if (ViewBag.NotAvailableRefs != null && ViewBag.NotAvailableRefs.Count > 0)
+        {
+                    <div class="alert alert-danger  mt-3">
+                    <h5 class="fw-bold mb-3">
+                        Produits indisponibles pour la période de livraison sélectionnée
+                    </h5>
+
+                @foreach (var item in ViewBag.NotAvailableRefs)
+                {
+                            <div class="border-bottom py-2">
+                                <span class="fw-bold">Reference : @item.Ref</span>
+                                <span class="fw-bold">Quantite : @item.Quantite</span>
+                                <span class="fw-bold">Prix : @item.PrixU €</span>
+                            </div>
+                }
+                </div>
+        }
+        <!--#Endregion-->
         <!-- #region All commandes -->
         @if (commandes != null && commandes.Any())
         {
@@ -223,7 +244,7 @@
             <p>No data found.</p>
         }
         <!-- #endregion -->
-
+        
     </form>
 </div>
 <!-- Toast Bootstrap Suppression-->

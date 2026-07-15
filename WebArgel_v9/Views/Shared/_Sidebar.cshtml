@@ -55,4 +55,16 @@
             <li><a class="dropdown-item" asp-controller="Statistics" asp-action="ParMois">Par Mois</a></li>
         </ul>
     </li>
+
+    <!-- Insert Tournees / Prospections -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="TourneesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Prospections
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="statsMenu">
+            <li><a class="dropdown-item" asp-controller="ProspectionsImport" asp-action="ConsultTournees">Liste des Tournées</a></li>
+            <li><a class="dropdown-item" asp-controller="ProspectionsImport" asp-action="ImportTournees">Import Tournées En Masse</a></li>
+            <li><a class="dropdown-item" asp-controller="ProspectionsImport" asp-action="AjouterTournee">Ajouter Tournée</a></li>
+        </ul>
+    </li>
 </ul>

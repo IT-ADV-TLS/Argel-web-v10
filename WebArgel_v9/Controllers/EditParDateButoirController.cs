@@ -54,7 +54,24 @@ namespace WebArgel_v9.Controllers
             ViewData["LibelleList"] = productName;
             if (entity == null)
                 return NotFound();
+            /// Filter on the products who are not available on this month 
+            
+            
+            
+            var dateLivraison = ac.FirstOrDefault()?.DateLivraison.Value;
+            string monthap = dateLivraison?.Month.ToString("00");
+            string annee = dateLivraison?.Year.ToString("00");
+            var productsParam = new Dictionary<string, object>()
+            {
+                { "@Annee", annee },
+                { "@codePeriode", monthap },
+            };
+
+            var availableProducts = _db.ExecuteQuery(SqlQueries.availableProducts, productsParam);
+            var availableRefs = ac.Where(c => availableProducts.Any(p => p["Ref"].ToString() == c.Ref)).ToList();
+            var notAvailableRefs = ac.Where(c => !availableProducts.Any(p => p["Ref"].ToString() == c.Ref)).ToList();
             ViewData["Data"] = ac;
+            ViewBag.NotAvailableRefs = notAvailableRefs;
             var model = Tuple.Create(entity, argelcommande);
             return View("~/Views/Business/EditParDateButoire.cshtml", model);
         }
