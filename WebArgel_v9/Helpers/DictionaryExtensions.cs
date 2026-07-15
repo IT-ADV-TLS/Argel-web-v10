@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Data;
+using System.Globalization;
 using System.Text;
 
 namespace WebArgel_v9.Helpers
@@ -14,8 +15,8 @@ namespace WebArgel_v9.Helpers
         public static string FixedLenght(string value, int length)
         {
             return (value ?? string.Empty)
-                    .PadRight(length)   // complète avec espaces
-                    .Substring(0, length); // coupe si dépasse
+                    .PadRight(length)
+                    .Substring(0, length);
         }
         public static void stringsAccents<T>(this IEnumerable<T> data, params string[] propertiesToClean)
         {
@@ -56,6 +57,26 @@ namespace WebArgel_v9.Helpers
             }
 
             return result.ToString();
+        }
+        public static DataTable ConvertToDataTable<T>(this IEnumerable<T> data)
+        {
+            var table = new DataTable();
+
+            var props = typeof(T).GetProperties();
+
+            foreach (var prop in props)
+                table.Columns.Add(prop.Name);
+
+            foreach (var item in data)
+            {
+                var values = props
+                    .Select(p => p.GetValue(item) ?? DBNull.Value)
+                    .ToArray();
+
+                table.Rows.Add(values);
+            }
+
+            return table;
         }
     }
 }

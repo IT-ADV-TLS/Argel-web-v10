@@ -1,0 +1,360 @@
+﻿@using System.Data
+@using WebArgel_v9.Helpers
+
+@model PaginationResult<DataRow>
+
+@{
+    var search = ViewBag.Search;
+    var excluded = new[] { "x", "Prochaine_Livr", "nb_commande" };
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-light text-black">
+            <h4 class="mb-0">Recherche Tournées</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Centre</label>
+                        <input type="text"
+                               name="Centre"
+                               class="form-control"
+                               value="@search?.Centre" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Secteur</label>
+                        <input type="text"
+                               name="Secteur"
+                               class="form-control"
+                               value="@search?.Secteur" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Tournée</label>
+                        <input type="text"
+                               name="Tournee"
+                               class="form-control"
+                               value="@search?.Tournee" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Livreur</label>
+                        <input type="text"
+                               name="Livreur"
+                               class="form-control"
+                               value="@search?.Livreur" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Date Butoir</label>
+                        <input type="date"
+                               name="DateButoir"
+                               class="form-control"
+                               value="@search?.DateButoir" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Date Livraison</label>
+                        <input type="date"
+                               name="DateLivraison"
+                               class="form-control"
+                               value="@search?.DateLivraison" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Lieu_Livraison</label>
+                        <input type="text"
+                               name="Lieu_Livraison"
+                               class="form-control"
+                               value="@search?.LieuLivraison" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label"> Lib_secteur</label>
+                        <input type="text"
+                               name="Lib_secteur"
+                               class="form-control"
+                               value="@search?.LibSecteur" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Lib_tournee</label>
+                        <input type="text"
+                               name="Lib_tournee"
+                               class="form-control"
+                               value="@search?.LibTournee" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Lib_Livreur</label>
+                        <input type="text"
+                               name="Lib_Livreur"
+                               class="form-control"
+                               value="@search?.LibLivreur" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">nb_commande</label>
+                        <input type="text"
+                               name="nb_commande"
+                               class="form-control"
+                               value="@search?.NbCommandes" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Contraintes</label>
+                        <input type="text"
+                               name="Contraintes"
+                               class="form-control"
+                               value="@search?.Contraintes" />
+                    </div>
+
+                </div>
+
+                
+
+                <div class="mt-4 text-end">
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        Rechercher
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered table-hover table-striped">
+
+                    <thead class="table-light">
+                        <tr>
+                            @foreach (DataColumn col in Model.Items.First().Table.Columns)
+                            {
+                                if (!excluded.Contains(col.ColumnName))
+                                {
+                                    <th>@col.ColumnName</th>
+                                }
+                            }
+
+                                <th class="text-center">
+                                </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (DataRow row in Model.Items)
+                        {
+                            <tr>                                
+                                @foreach (DataColumn col in row.Table.Columns)
+                                {
+                                    if (!excluded.Contains(col.ColumnName))
+                                    {
+                                        <td>@row[col]</td>
+                                    }
+                                }
+                                <td>
+                                    <a asp-controller="ProspectionsImport" asp-action="EditTournee" asp-route-dateLivraison="@Convert.ToDateTime(row["DateLivraison"]).ToString("yyyy-MM-dd")" asp-route-secteur="@row["Secteur"]"
+                                       asp-route-tournee="@row["Tournee"]" class="btn btn-sm btn-outline-primary rounded-circle">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="card-footer">
+
+                @{
+                    int startPage = Math.Max(1, Model.CurrentPage - 2);
+                    int endPage = Math.Min(Model.TotalPages, startPage + 4);
+
+                    if (endPage - startPage < 4)
+                    {
+                        startPage = Math.Max(1, endPage - 4);
+                    }
+                }
+
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+
+                        @if (Model.CurrentPage > 1)
+                        {
+                            <li class="page-item">
+
+                                <form method="post" class="d-inline">
+
+                                    <input type="hidden"
+                                           name="page"
+                                           value="@(Model.CurrentPage - 1)" />
+
+                                    <input type="hidden"
+                                           name="Centre"
+                                           value="@search?.Centre" />
+
+                                    <input type="hidden"
+                                           name="Secteur"
+                                           value="@search?.Secteur" />
+
+                                    <input type="hidden"
+                                           name="Tournee"
+                                           value="@search?.Tournee" />
+
+                                    <input type="hidden"
+                                           name="DateButoir"
+                                           value="@search?.DateButoir" />
+
+                                    <button type="submit"
+                                            class="page-link">
+                                        Précédent
+                                    </button>
+
+                                </form>
+
+                            </li>
+                        }
+
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+
+                                <form method="post" class="d-inline">
+
+                                    <input type="hidden"
+                                           name="page"
+                                           value="@i" />
+
+                                    <input type="hidden"
+                                           name="Centre"
+                                           value="@search?.Centre" />
+
+                                    <input type="hidden"
+                                           name="Secteur"
+                                           value="@search?.Secteur" />
+
+                                    <input type="hidden"
+                                           name="Tournee"
+                                           value="@search?.Tournee" />
+
+                                    <input type="hidden"
+                                           name="DateButoir"
+                                           value="@search?.DateButoir" />
+
+                                    <button type="submit"
+                                            class="page-link">
+                                        @i
+                                    </button>
+
+                                </form>
+
+                            </li>
+                        }
+
+                        @if (Model.CurrentPage < Model.TotalPages)
+                        {
+                            <li class="page-item">
+
+                                <form method="post" class="d-inline">
+
+                                    <input type="hidden"
+                                           name="page"
+                                           value="@(Model.CurrentPage + 1)" />
+
+                                    <input type="hidden"
+                                           name="Centre"
+                                           value="@search?.Centre" />
+
+                                    <input type="hidden"
+                                           name="Secteur"
+                                           value="@search?.Secteur" />
+
+                                    <input type="hidden"
+                                           name="Tournee"
+                                           value="@search?.Tournee" />
+
+                                    <input type="hidden"
+                                           name="DateButoir"
+                                           value="@search?.DateButoir" />
+
+                                    <button type="submit"
+                                            class="page-link">
+                                        Suivant
+                                    </button>
+
+                                </form>
+
+                            </li>
+                        }
+
+                    </ul>
+                </nav>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <div class="alert alert-secondary text-center mb-0">
+                    Aucun résultat trouvé.
+                </div>
+
+            </div>
+
+            <div class="card-footer">
+
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Précédent
+                            </span>
+                        </li>
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                0
+                            </span>
+                        </li>
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Suivant
+                            </span>
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </div>
+
+        </div>
+    }
+
+</div>

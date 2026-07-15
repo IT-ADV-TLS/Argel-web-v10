@@ -23,7 +23,6 @@ namespace WebArgel_v9.Controllers
         [HttpGet]
         public IActionResult ParDateButoir(DateTime? date, string selectedSource, int pageSize, bool isCustomPageSize, int page = 1)
         {
-            //const int pageSize = 15;
             pageSize = pageSize <= 0 ? 15 : pageSize;
             page = isCustomPageSize == true ? 1 : page;
             ViewBag.HasSearched = date.HasValue;
@@ -35,7 +34,6 @@ namespace WebArgel_v9.Controllers
             if (!date.HasValue)
                 return View(new PaginationResult<Dictionary<string, object>>(new List<Dictionary<string, object>>(), page, pageSize));
             var total = _databaseService.ExecuteQuery(SqlQueries.nombreCommandeTotal, new() { ["@selectedDate"] = date.Value.ToString("dd-MM-yyyy"), ["@selectedSource"] = selectedSource });
-            //ViewBag.nbGlobalCommande = total[0]["total"].ToString();
             string param = date?.ToString("yyyy-MM-dd") + "_" + selectedSource;
             string cacheKey = _rechercheService.GetCacheKey(searchType, param, username);
             _cache.Remove(cacheKey);

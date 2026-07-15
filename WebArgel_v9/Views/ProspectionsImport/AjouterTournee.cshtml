@@ -1,0 +1,162 @@
+﻿@model Argel_Tournee
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-light text-black">
+            <h4 class="mb-0">
+                Ajouter une tournée
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="AjouterTournee" method="post">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DateLivraison"
+                               class="form-label fw-semibold">
+                            Date Livraison
+                        </label>
+
+                        <input asp-for="DateLivraison"
+                               type="date"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DateButoir"
+                               class="form-label fw-semibold">
+                            Date Butoir
+                        </label>
+
+                        <input asp-for="DateButoir"
+                               type="date"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Secteur"
+                               class="form-label fw-semibold">
+                            Secteur
+                        </label>
+
+                        <input asp-for="Secteur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Lib_secteur"
+                               class="form-label fw-semibold">
+                            Libellé Secteur
+                        </label>
+
+                        <input asp-for="Lib_secteur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Tournee"
+                               class="form-label fw-semibold">
+                            Tournée
+                        </label>
+
+                        <input asp-for="Tournee"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Lib_tournee"
+                               class="form-label fw-semibold">
+                            Libellé Tournée
+                        </label>
+
+                        <input asp-for="Lib_tournee"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Centre"
+                               class="form-label fw-semibold">
+                            Centre
+                        </label>
+
+                        <input asp-for="Centre"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Livreur"
+                               class="form-label fw-semibold">
+                            Livreur
+                        </label>
+
+                        <input asp-for="Livreur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Lib_Livreur"
+                               class="form-label fw-semibold">
+                            Libellé Livreur
+                        </label>
+
+                        <input asp-for="Lib_Livreur"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Lieu_Livraison"
+                               class="form-label fw-semibold">
+                            Lieu Livraison
+                        </label>
+
+                        <input asp-for="Lieu_Livraison"
+                               class="form-control" required/>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LieuxProspection"
+                               class="form-label fw-semibold">
+                            Lieux Prospection
+                        </label>
+
+                        <input asp-for="LieuxProspection"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label asp-for="Contraintes"
+                               class="form-label fw-semibold">
+                            Contraintes
+                        </label>
+
+                        <textarea asp-for="Contraintes"
+                                  rows="3"
+                                  class="form-control" required></textarea>
+                    </div>
+                   
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-end">
+
+                    <button type="submit"
+                            class="btn px-4" style="background:#DC143C;color:#fff;">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Ajouter
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

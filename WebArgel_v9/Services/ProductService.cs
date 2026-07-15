@@ -16,7 +16,9 @@ namespace WebArgel_v9.Services
         {
             argelProduit.categorie = "Web"; // static as web 
             string RefID = argelProduit.Ref.Trim();
-            bool foreignKey = await _datasContext.Argel_Produits.AnyAsync(p => p.Ref == RefID);
+            string codePeriode = argelProduit.Code_Periode.Trim();
+            int annnee = argelProduit.Annee;
+            bool foreignKey = await _datasContext.Argel_Produits.AnyAsync(p => p.Ref == RefID && p.Code_Periode == argelProduit.Code_Periode && p.Annee == annnee);
             if (foreignKey)
             {
                 return false;

@@ -1,0 +1,93 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Import Tournées";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Import Prospections/Tournées</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="ImportTournees"
+                  asp-controller="ProspectionsImport"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Fichier Excel</label>
+                        <input type="file"
+                               name="file"
+                               class="form-control"
+                               accept=".xlsx,.xls" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="FUQ">FUQ</option>
+                            <option value="ClientP">ClientP</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Importer
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    @if (Model != null && Model.Rows.Count > 0)
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+                <h5 class="mb-0">Résultat</h5>
+            </div>
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered table-hover table-striped align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            @foreach (System.Data.DataColumn column in Model.Columns)
+                            {
+                                <th>@column.ColumnName</th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                @foreach (var item in row.ItemArray)
+                                {
+                                    <td>@item</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>
